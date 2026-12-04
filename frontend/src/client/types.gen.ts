@@ -150,9 +150,13 @@ export type PrivateUserCreate = {
 }
 
 export type Reading = {
-  id?: string | null
-  value?: number | null
   timestamp: string
+  data: Array<ReadingDataPoint>
+}
+
+export type ReadingDataPoint = {
+  stationId: string
+  value: number
 }
 
 export type Station = {
