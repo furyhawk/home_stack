@@ -1,15 +1,22 @@
 # Stage 0, "build-stage", based on Node.js, to build and compile the frontend
-FROM docker.io/node:24 AS build-stage
+FROM docker.io/node:26 AS build-stage
 
 WORKDIR /app
 
-# Copy everything at once to minimize separate RUN steps
+ARG VITE_API_URL
+ARG NODE_ENV=production
+ENV VITE_API_URL=${VITE_API_URL}
+
+COPY package.json package-lock.json /app/
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --cache=/root/.npm
+
+ENV NODE_ENV=${NODE_ENV}
+
 COPY . /app/
 
-# Offline build - only one RUN command to minimize network operations
-RUN npm ci --offline || npm install --no-network && npm run build
-
-ARG VITE_API_URL=${VITE_API_URL}
+RUN npm run build
 
 
 # Stage 1, based on Nginx, to have only the compiled app, ready for production with Nginx
