@@ -14,9 +14,19 @@ updates:
       interval: daily
     commit-message:
       prefix: ⬆
+  - package-ecosystem: uv
+    directories:
+      - /notebooks
+      - /ai_stack/speaches
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ⬆
   # npm
   - package-ecosystem: npm
-    directory: /frontend
+    directories:
+      - /
+      - /frontend
     schedule:
       interval: daily
     commit-message:
@@ -26,13 +36,21 @@ updates:
     directories:
       - /backend
       - /frontend
+      - /ai_stack/llamacpp
+      - /ai_stack/ollama
     schedule:
       interval: weekly
     commit-message:
       prefix: ⬆
   # Docker Compose
   - package-ecosystem: docker-compose
-    directory: /
+    directories:
+      - /
+      - /ai_stack/llamacpp
+      - /ai_stack/llamacpp.server
+      - /ai_stack/ollama
+      - /esphome
+      - /glance
     schedule:
       interval: weekly
     commit-message:
