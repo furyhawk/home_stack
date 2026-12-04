@@ -19,7 +19,7 @@ jobs:
       if: ( github.event_name != 'pull_request' || github.secret_source == 'Actions' )
       with:
         ref: ${{ github.head_ref }}
-        token: ${{ secrets.FULL_STACK_FASTAPI_TEMPLATE_REPO_TOKEN }}
+        token: ${{ github.token }}
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
@@ -39,8 +39,12 @@ jobs:
     - run: uv run bash scripts/generate-client.sh
       env:
         VIRTUAL_ENV: backend/.venv
+        PROJECT_NAME: just-for-generating-client
         SECRET_KEY: just-for-generating-client
+        POSTGRES_SERVER: localhost
+        POSTGRES_USER: just-for-generating-client
         POSTGRES_PASSWORD: just-for-generating-client
+        FIRST_SUPERUSER: test@example.com
         FIRST_SUPERUSER_PASSWORD: just-for-generating-client
     - name: Add changes to git
       run: |
