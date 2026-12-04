@@ -1,5 +1,5 @@
 # AGENTS.md
-Agent guide for `/home/system/home_stack`.
+Agent guide for this repository.
 
 This repository is a FastAPI + React/Vite full-stack app with Docker-based local integration.
 Use this as the default operating guide for coding agents working here.
