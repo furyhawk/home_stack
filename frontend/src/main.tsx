@@ -7,15 +7,20 @@ import {
 import { RouterProvider, createRouter } from "@tanstack/react-router"
 import React, { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
+import { client } from "./client/client.gen"
 import { routeTree } from "./routeTree.gen"
 
-import { ApiError, OpenAPI } from "./client"
+import { ApiError } from "./apiError"
 import { CustomProvider } from "./components/ui/provider"
 
-OpenAPI.BASE = import.meta.env.VITE_API_URL
-OpenAPI.TOKEN = async () => {
-  return localStorage.getItem("access_token") || ""
-}
+client.setConfig({
+  auth: () => localStorage.getItem("access_token") || undefined,
+  baseUrl: import.meta.env.VITE_API_URL,
+  throwOnError: true,
+})
+client.interceptors.error.use((error, response) => {
+  return new ApiError(error, response?.status)
+})
 
 const handleApiError = (error: Error) => {
   if (error instanceof ApiError && [401, 403].includes(error.status)) {

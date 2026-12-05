@@ -8,20 +8,21 @@ export default defineConfig({
   plugins: [
     {
       name: "@hey-api/sdk",
-      // NOTE: this doesn't allow tree-shaking
-      asClass: true,
-      operationId: true,
-      methodNameBuilder: (operation) => {
-        // @ts-ignore
-        let name: string = operation.name
-        // @ts-ignore
-        const service: string = operation.service
+      paramsStructure: "flat",
+      responseStyle: "data",
+      operations: {
+        strategy: "byTags",
+        containerName: "{{name}}Service",
+        methods: "static",
+        nesting: (operation) => {
+          const tag = operation.tags?.[0]
+          const prefix = tag ? `${tag}-` : ""
+          const id = operation.operationId ?? operation.id
 
-        if (service && name.toLowerCase().startsWith(service.toLowerCase())) {
-          name = name.slice(service.length)
-        }
-
-        return name.charAt(0).toLowerCase() + name.slice(1)
+          return [
+            prefix && id.startsWith(prefix) ? id.slice(prefix.length) : id,
+          ]
+        },
       },
     },
   ],

@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 
-import { type ApiError, UsersService } from "@/client"
+import type { ApiError } from "@/apiError"
+import { UsersService } from "@/client"
 import {
   DialogActionTrigger,
   DialogBody,

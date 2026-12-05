@@ -1,4 +1,4 @@
-import type { ApiError } from "./client"
+import type { ApiError } from "./apiError"
 import useCustomToast from "./hooks/useCustomToast"
 
 export const emailPattern = {
