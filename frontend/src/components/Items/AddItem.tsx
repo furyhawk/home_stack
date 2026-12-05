@@ -12,8 +12,8 @@ import {
 import { useState } from "react"
 import { FaPlus } from "react-icons/fa"
 
+import type { ApiError } from "@/apiError"
 import { type ItemCreate, ItemsService } from "@/client"
-import type { ApiError } from "@/client/core/ApiError"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
 import {
@@ -47,7 +47,7 @@ const AddItem = () => {
 
   const mutation = useMutation({
     mutationFn: (data: ItemCreate) =>
-      ItemsService.createItem({ requestBody: data }),
+      ItemsService.createItem({ itemCreate: data }),
     onSuccess: () => {
       showSuccessToast("Item created successfully.")
       reset()

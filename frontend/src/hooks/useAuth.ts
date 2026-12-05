@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
+import type { ApiError } from "@/apiError"
 import {
-  type Body_login_login_access_token as AccessToken,
-  type ApiError,
+  type BodyLoginLoginAccessToken as AccessToken,
   LoginService,
   type UserPublic,
   type UserRegister,
@@ -22,13 +22,13 @@ const useAuth = () => {
   const queryClient = useQueryClient()
   const { data: user } = useQuery<UserPublic | null, Error>({
     queryKey: ["currentUser"],
-    queryFn: UsersService.readUserMe,
+    queryFn: () => UsersService.readUserMe({ throwOnError: true }),
     enabled: isLoggedIn(),
   })
 
   const signUpMutation = useMutation({
     mutationFn: (data: UserRegister) =>
-      UsersService.registerUser({ requestBody: data }),
+      UsersService.registerUser({ userRegister: data }),
 
     onSuccess: () => {
       navigate({ to: "/login" })
@@ -42,9 +42,10 @@ const useAuth = () => {
   })
 
   const login = async (data: AccessToken) => {
-    const response = await LoginService.loginAccessToken({
-      formData: data,
-    })
+    const response = await LoginService.loginAccessToken(
+      { bodyLoginLoginAccessToken: data },
+      { throwOnError: true },
+    )
     localStorage.setItem("access_token", response.access_token)
   }
 
