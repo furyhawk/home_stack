@@ -232,6 +232,14 @@ Then visit:
 
 The `make build` command uses direct Podman image builds with host networking, which is the recommended approach for most Podman environments. See [development.md](./development.md) for build network customization if needed.
 
+Image builds reuse the engine's layer cache, so repeat builds only rebuild what changed. Pass `BUILD_FLAGS=--no-cache` to force a fully clean rebuild:
+
+```bash
+make build BUILD_FLAGS=--no-cache
+```
+
+`make deploy-local` only builds the backend and frontend images. The Playwright image (used by `make up-e2e`) is built separately with `make build-playwright`.
+
 ### Running End-to-End Tests
 
 To include the Playwright testing service:
@@ -245,6 +253,10 @@ This starts all services including the optional Playwright container for E2E tes
 ### Available Make Targets
 
 - `make build` - Build all container images
+- `make build-backend` - Build only the backend image
+- `make build-frontend` - Build only the frontend image
+- `make build-playwright` - Build only the Playwright e2e image
+- `make deploy-local` - Build backend/frontend images and start the local stack
 - `make up` - Start the stack (without Playwright)
 - `make up-e2e` - Start the stack including Playwright for E2E tests
 - `make down` - Stop all containers

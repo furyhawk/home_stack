@@ -8,6 +8,8 @@ BACKUP_DIR=./backups
 ENV_FILE=.env
 CONTAINER_ENGINE?=podman
 BUILD_NETWORK?=host
+# Extra flags for image builds, e.g. make build BUILD_FLAGS=--no-cache
+BUILD_FLAGS?=
 IMAGE_TAG=$(if $(TAG),$(TAG),latest)
 BACKEND_IMAGE?=$(DOCKER_IMAGE_BACKEND):$(IMAGE_TAG)
 FRONTEND_IMAGE?=$(DOCKER_IMAGE_FRONTEND):$(IMAGE_TAG)
@@ -38,7 +40,7 @@ include $(ENV_FILE)
 export
 
 # Targets
-.PHONY: up up-e2e down restart logs build reset network deploy-local deploy-production clean prune backup restore help info ollama-build ollama-build-host ollama-up ollama-down ollama-logs pull-deepseek-model setup-ollama llamacpp-build llamacpp-build-host llamacpp-up llamacpp-down llamacpp-logs pull-deepseek-llamacpp setup-llamacpp llamacpp-gpu ai-launcher
+.PHONY: up up-e2e down restart logs build build-backend build-frontend build-playwright reset network deploy-local deploy-production clean prune backup restore help info ollama-build ollama-build-host ollama-up ollama-down ollama-logs pull-deepseek-model setup-ollama llamacpp-build llamacpp-build-host llamacpp-up llamacpp-down llamacpp-logs pull-deepseek-llamacpp setup-llamacpp llamacpp-gpu ai-launcher
 
 ensure-local-dirs:
 	@$(CREATE_LOCAL_DIRS_CMD)
@@ -51,20 +53,27 @@ network:
 up: network ensure-local-dirs
 	$(COMPOSE_CMD) --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml up -d
 
-up-e2e: network ensure-local-dirs
+up-e2e: network ensure-local-dirs build-playwright
 	$(COMPOSE_CMD) --profile e2e --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml up -d
 
 down:
 	$(COMPOSE_CMD) --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml down --remove-orphans
 	@echo "Containers stopped. Use 'make up' to start them again."
 
-build:
-	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) --no-cache -t $(BACKEND_IMAGE) -f backend/Dockerfile backend
-	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) --no-cache -t $(FRONTEND_IMAGE) --build-arg VITE_API_URL=$(FRONTEND_BUILD_VITE_API_URL) --build-arg NODE_ENV=$(FRONTEND_BUILD_NODE_ENV) -f frontend/Dockerfile frontend
-	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) --no-cache -t $(PLAYWRIGHT_IMAGE) --build-arg VITE_API_URL=$(PLAYWRIGHT_BUILD_VITE_API_URL) --build-arg NODE_ENV=$(PLAYWRIGHT_BUILD_NODE_ENV) -f frontend/Dockerfile.playwright frontend
+build: build-backend build-frontend build-playwright
 	@echo "Containers built. Use 'make up' to start them."
 
-restart: down build up
+build-backend:
+	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) $(BUILD_FLAGS) -t $(BACKEND_IMAGE) -f backend/Dockerfile backend
+
+build-frontend:
+	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) $(BUILD_FLAGS) -t $(FRONTEND_IMAGE) --build-arg VITE_API_URL=$(FRONTEND_BUILD_VITE_API_URL) --build-arg NODE_ENV=$(FRONTEND_BUILD_NODE_ENV) -f frontend/Dockerfile frontend
+
+# Only needed for the Playwright e2e profile; skips the slow browser download in day-to-day builds.
+build-playwright:
+	$(CONTAINER_ENGINE) build --network $(BUILD_NETWORK) $(BUILD_FLAGS) -t $(PLAYWRIGHT_IMAGE) --build-arg VITE_API_URL=$(PLAYWRIGHT_BUILD_VITE_API_URL) --build-arg NODE_ENV=$(PLAYWRIGHT_BUILD_NODE_ENV) -f frontend/Dockerfile.playwright frontend
+
+restart: down build-backend build-frontend up
 
 reset:
 	$(COMPOSE_CMD) --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml down --remove-orphans -v
@@ -74,7 +83,7 @@ reset:
 	@if [ "$(CONTAINER_ENGINE)" = "podman" ]; then $(CONTAINER_ENGINE) pod prune -f; fi
 	@echo "Environment completely reset. Use 'make build' then 'make up' to recreate."
 
-deploy-local: network ensure-local-dirs build
+deploy-local: network ensure-local-dirs build-backend build-frontend
 	$(COMPOSE_CMD) --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml down --remove-orphans
 	$(COMPOSE_CMD) --env-file $(ENV_FILE) -f docker-compose.yml -f docker-compose.override.yml up -d
 	@echo "Local deployment completed using docker-compose.yml + docker-compose.override.yml"
@@ -133,9 +142,12 @@ help:
 	@echo "  make down                 Stop the containers"
 	@echo "  make logs                 View the logs of the containers"
 	@echo "  make build                Build backend, frontend, and Playwright images with the selected engine"
-	@echo "  make restart              Restart the containers"
+	@echo "  make build-backend        Build only the backend image"
+	@echo "  make build-frontend       Build only the frontend image"
+	@echo "  make build-playwright     Build only the Playwright e2e image"
+	@echo "  make restart              Restart the containers (rebuilds backend and frontend)"
 	@echo "  make reset                Completely reset the selected engine state"
-	@echo "  make deploy-local         Deploy locally with development overrides"
+	@echo "  make deploy-local         Deploy locally with development overrides (backend and frontend only)"
 	@echo "  make deploy-production    Deploy with production compose file only"
 	@echo "  make backup               Create a backup of the database volume"
 	@echo "  make restore              Restore the database volume from a backup"
@@ -146,6 +158,7 @@ help:
 	@echo "  make ai-launcher          Interactive AI backend launcher (recommended for new users)"
 	@echo ""
 	@echo "Defaults to Podman. Set CONTAINER_ENGINE=docker to use Docker instead."
+	@echo "Image builds reuse cached layers. Add BUILD_FLAGS=--no-cache for a clean rebuild."
 	@echo ""
 	@echo "Ollama-specific targets:"
 	@echo "  make ollama-build         Build Ollama container with no cache (using host networking)"

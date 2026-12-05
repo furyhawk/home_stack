@@ -12,6 +12,14 @@ If your Podman host supports a different build network mode, you can override it
 make build BUILD_NETWORK=private
 ```
 
+Builds reuse the engine's layer cache. Pass `BUILD_FLAGS=--no-cache` to force a clean rebuild:
+
+```bash
+make build BUILD_FLAGS=--no-cache
+```
+
+`make build` builds all three images. For day-to-day work, `make deploy-local` builds only the backend and frontend images, and `make build-playwright` builds the Playwright image used by the e2e profile.
+
 * Start the local stack with Docker Compose:
 
 ```bash
