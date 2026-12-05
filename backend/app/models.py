@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime as DateTime
 from typing import Any
 
 from pydantic import BaseModel, EmailStr, Field
@@ -136,8 +136,8 @@ class AreaMetadata(BaseModel):
 
 
 class ForecastPeriod(BaseModel):
-    start: datetime
-    end: datetime
+    start: DateTime
+    end: DateTime
     text: str
 
     model_config = {
@@ -155,8 +155,8 @@ class Forecast(BaseModel):
 
 
 class WeatherItem(BaseModel):
-    updated_timestamp: datetime = Field(alias="update_timestamp")
-    timestamp: datetime
+    updated_timestamp: DateTime = Field(alias="update_timestamp")
+    timestamp: DateTime
     valid_period: ForecastPeriod
     forecasts: list[Forecast]
 
@@ -220,7 +220,7 @@ class ReadingDataPoint(BaseModel):
 
 
 class Reading(BaseModel):
-    timestamp: datetime
+    timestamp: DateTime
     data: list[ReadingDataPoint]
 
     model_config = {"extra": "ignore", "populate_by_name": True}
@@ -275,7 +275,7 @@ class LightningItem(BaseModel):
 class LightningRecord(BaseModel):
     datetime: str
     item: dict[str, Any]  # Flexible structure to accommodate different data formats
-    updated_timestamp: datetime | None = Field(None)
+    updated_timestamp: DateTime | None = Field(None)
 
     model_config = {"extra": "ignore"}
 
@@ -299,7 +299,7 @@ class LightningResponse(BaseModel):
 class WBGTRecord(BaseModel):
     datetime: str
     item: dict[str, Any]  # Flexible structure to accommodate different data formats
-    updated_timestamp: datetime | None = Field(None)
+    updated_timestamp: DateTime | None = Field(None)
 
     model_config = {"extra": "ignore"}
 
@@ -321,8 +321,8 @@ class WBGTResponse(BaseModel):
 
 # Models for 24-hour weather forecast
 class ForecastPeriodGeneral(BaseModel):
-    start: datetime
-    end: datetime
+    start: DateTime
+    end: DateTime
     text: str
 
     model_config = {"extra": "ignore"}
@@ -370,8 +370,8 @@ class GeneralForecast(BaseModel):
 
 class ForecastItem(BaseModel):
     date: str
-    updated_timestamp: datetime = Field(alias="updatedTimestamp")
-    timestamp: datetime
+    updated_timestamp: DateTime = Field(alias="updatedTimestamp")
+    timestamp: DateTime
     general: GeneralForecast
     periods: list[dict[str, Any]] | None = None
 
@@ -397,8 +397,8 @@ class TwentyFourHourForecastResponse(BaseModel):
 # Models for 4-day weather forecast
 class FourDayForecastItem(BaseModel):
     date: str
-    updated_timestamp: datetime = Field(alias="updatedTimestamp")
-    timestamp: datetime
+    updated_timestamp: DateTime = Field(alias="updatedTimestamp")
+    timestamp: DateTime
     forecasts: list[dict[str, Any]]  # Flexible structure for the forecasts
 
     model_config = {
