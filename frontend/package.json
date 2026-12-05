@@ -29,7 +29,7 @@
     "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.4",
+    "@biomejs/biome": "2.6.9",
     "@hey-api/openapi-ts": "^0.99.0",
     "@playwright/test": "^1.52.0",
     "@tanstack/react-router-devtools": "1.120.5",
