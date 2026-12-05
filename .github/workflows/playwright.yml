@@ -48,6 +48,7 @@ jobs:
       fail-fast: false
     steps:
     - uses: actions/checkout@v5
+    - run: cp .env.example .env
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
@@ -114,9 +115,11 @@ jobs:
         pattern: blob-report-*
         merge-multiple: true
     - name: Merge into HTML Report
+      if: ${{ hashFiles('frontend/all-blob-reports/**') != '' }}
       run: npx playwright merge-reports --reporter html ./all-blob-reports
       working-directory: frontend
     - name: Upload HTML report
+      if: ${{ hashFiles('frontend/playwright-report/**') != '' }}
       uses: actions/upload-artifact@v4
       with:
         name: html-report--attempt-${{ github.run_attempt }}
