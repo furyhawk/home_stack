@@ -7,7 +7,7 @@ COPY package.json package-lock.json /app/
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --cache=/root/.npm
 
-RUN npx -y playwright install --with-deps
+RUN npx -y playwright install
 
 COPY ./ /app/
 
