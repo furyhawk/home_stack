@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
-    "@hey-api/openapi-ts": "^0.57.0",
+    "@hey-api/openapi-ts": "^0.99.0",
     "@playwright/test": "^1.52.0",
     "@tanstack/react-router-devtools": "1.120.5",
     "@tanstack/router-vite-plugin": "1.120.5",
