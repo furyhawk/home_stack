@@ -71,6 +71,13 @@ jobs:
     - run: uv run bash scripts/generate-client.sh
       env:
         VIRTUAL_ENV: backend/.venv
+        PROJECT_NAME: just-for-generating-client
+        SECRET_KEY: just-for-generating-client
+        POSTGRES_SERVER: localhost
+        POSTGRES_USER: just-for-generating-client
+        POSTGRES_PASSWORD: just-for-generating-client
+        FIRST_SUPERUSER: test@example.com
+        FIRST_SUPERUSER_PASSWORD: just-for-generating-client
     - run: docker compose build
     - run: docker compose down -v --remove-orphans
     - name: Run Playwright tests
