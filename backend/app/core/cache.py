@@ -1,8 +1,11 @@
 import time
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from functools import wraps
-from typing import Any
+from typing import Any, ParamSpec, TypeVar, cast
+
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
 class LRUCache:
@@ -35,15 +38,19 @@ class LRUCache:
 weather_cache = LRUCache(max_size=64, ttl=300)
 
 
-def cache_response(*, _ttl: int = 300, cache: LRUCache | None = None):
-    def decorator(func: Callable) -> Callable:
+def cache_response(
+    *, _ttl: int = 300, cache: LRUCache | None = None
+) -> Callable[[Callable[P, Awaitable[R]]], Callable[P, Awaitable[R]]]:
+    def decorator(
+        func: Callable[P, Awaitable[R]],
+    ) -> Callable[P, Awaitable[R]]:
         @wraps(func)
-        async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        async def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             target_cache = cache or weather_cache
             cache_key = f"{func.__name__}:{str(args)}:{str(sorted(kwargs.items()))}"
             cached = target_cache.get(cache_key)
             if cached is not None:
-                return cached
+                return cast(R, cached)
             result = await func(*args, **kwargs)
             target_cache.set(cache_key, result)
             return result
