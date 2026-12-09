@@ -118,14 +118,17 @@ services:
         - VITE_API_URL=http://localhost:8000
         - NODE_ENV=development
     ipc: host
+    networks:
+      - traefik-public
+      - default
     depends_on:
       - backend
       - mailcatcher
     env_file:
       - .env
     environment:
-      - VITE_API_URL=http://localhost:8000
-      - MAILCATCHER_HOST=http://localhost:1080
+      - VITE_API_URL=http://backend:8000
+      - MAILCATCHER_HOST=http://mailcatcher:1080
       # For the reports when run locally
       - PLAYWRIGHT_HTML_HOST=0.0.0.0
       - CI=${CI}
