@@ -16,12 +16,94 @@ import {
 } from "../ui/drawer"
 import SidebarItems from "./SidebarItems"
 
+const RAIL_WIDTH = "76px"
+const EXPANDED_WIDTH = "288px"
+
+function DesktopSidebar() {
+  const [hovered, setHovered] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  const expanded = pinned || hovered
+
+  return (
+    <Box
+      display={{ base: "none", md: "block" }}
+      flexShrink={0}
+      h="full"
+      position="relative"
+      transition="width 180ms ease"
+      w={pinned ? EXPANDED_WIDTH : RAIL_WIDTH}
+    >
+      <Flex
+        aria-label="Main navigation"
+        as="nav"
+        bg="bg.subtle"
+        borderColor="border.subtle"
+        borderRightWidth="1px"
+        boxShadow={hovered && !pinned ? "xl" : "none"}
+        direction="column"
+        gap={3}
+        h="full"
+        left={0}
+        onBlurCapture={(event) => {
+          if (
+            !event.currentTarget.contains(event.relatedTarget as Node | null)
+          ) {
+            setHovered(false)
+          }
+        }}
+        onFocusCapture={() => setHovered(true)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        overflow="hidden"
+        p={3}
+        position={pinned ? "relative" : "absolute"}
+        top={0}
+        transition="width 180ms ease, box-shadow 180ms ease"
+        w={expanded ? EXPANDED_WIDTH : RAIL_WIDTH}
+        zIndex={20}
+      >
+        <Flex
+          align="center"
+          gap={2}
+          justify={expanded ? "space-between" : "center"}
+          minH="32px"
+        >
+          {expanded ? (
+            <Text
+              color="fg.muted"
+              fontSize="xs"
+              fontWeight="bold"
+              letterSpacing="0.08em"
+              px={2}
+              textTransform="uppercase"
+            >
+              Menu
+            </Text>
+          ) : null}
+          <IconButton
+            aria-label={pinned ? "Unpin sidebar" : "Pin sidebar open"}
+            onClick={() => setPinned((value) => !value)}
+            size="xs"
+            title={pinned ? "Unpin sidebar" : "Pin sidebar open"}
+            variant="ghost"
+          >
+            {pinned ? <FiChevronLeft /> : <FiChevronRight />}
+          </IconButton>
+        </Flex>
+
+        <Box flex="1" minH={0} overflowX="hidden" overflowY="auto">
+          <SidebarItems collapsed={!expanded} showHeading={false} />
+        </Box>
+      </Flex>
+    </Box>
+  )
+}
+
 const Sidebar = () => {
   const queryClient = useQueryClient()
   const currentUser = queryClient.getQueryData<UserPublic>(["currentUser"])
   const { logout } = useAuth()
   const [open, setOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
 
   return (
     <>
@@ -77,32 +159,7 @@ const Sidebar = () => {
       </DrawerRoot>
 
       {/* Desktop */}
-
-      <Box
-        display={{ base: "none", md: "flex" }}
-        position="sticky"
-        bg="bg.subtle"
-        top={0}
-        minW={collapsed ? "72px" : "xs"}
-        w={collapsed ? "72px" : "xs"}
-        h="100vh"
-        p={4}
-        transition="width 0.2s ease, min-width 0.2s ease"
-      >
-        <Box w="100%">
-          <Flex justify={collapsed ? "center" : "flex-end"} mb={2}>
-            <IconButton
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              size="sm"
-              variant="ghost"
-              onClick={() => setCollapsed((value) => !value)}
-            >
-              {collapsed ? <FiChevronRight /> : <FiChevronLeft />}
-            </IconButton>
-          </Flex>
-          <SidebarItems collapsed={collapsed} />
-        </Box>
-      </Box>
+      <DesktopSidebar />
     </>
   )
 }

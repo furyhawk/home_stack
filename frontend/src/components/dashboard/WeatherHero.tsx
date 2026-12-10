@@ -101,6 +101,12 @@ export function WeatherHero({
   const totalAreas = overview.twoHour?.areas.length ?? 0
   const wind = selected?.wind
   const wbgt = selected?.wbgt
+  const metaSegments = [
+    overview.twoHour?.validPeriod
+      ? `Forecast ${overview.twoHour.validPeriod}`
+      : null,
+    `Updated ${formatRelativeTime(overview.twoHour?.updatedAt)}`,
+  ].filter((segment): segment is string => Boolean(segment))
 
   return (
     <Card.Root
@@ -128,44 +134,65 @@ export function WeatherHero({
 
         <Box p={{ base: 5, md: 8 }} position="relative">
           <Flex
-            align={{ base: "flex-start", md: "center" }}
-            direction={{ base: "column", md: "row" }}
+            align={{ base: "flex-start", lg: "center" }}
+            borderBottomWidth="1px"
+            borderColor="whiteAlpha.300"
             gap={4}
             justify="space-between"
+            pb={5}
+            wrap={{ base: "wrap", lg: "nowrap" }}
           >
-            <Box>
-              <Text
-                color="whiteAlpha.800"
-                fontSize="sm"
-                fontWeight="medium"
-                letterSpacing="0.08em"
-                textTransform="uppercase"
+            <Box minW={0}>
+              <Flex align="center" gap={2}>
+                <Box
+                  bg="lime.300"
+                  borderRadius="full"
+                  boxShadow="0 0 0 4px rgba(190, 242, 100, 0.22)"
+                  boxSize="8px"
+                  flexShrink={0}
+                />
+                <Text
+                  color="whiteAlpha.800"
+                  fontSize="sm"
+                  fontWeight="medium"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                >
+                  Hi, {userName}
+                </Text>
+              </Flex>
+              <Heading
+                letterSpacing="-0.03em"
+                lineHeight="1.1"
+                mt={2}
+                size={{ base: "2xl", md: "3xl" }}
+                textWrap="balance"
               >
-                Hi, {userName}
-              </Text>
-              <Heading mt={1} size={{ base: "2xl", md: "3xl" }}>
                 Singapore weather right now
               </Heading>
               <HStack
                 color="whiteAlpha.800"
                 fontSize="sm"
-                gap={2}
-                mt={2}
+                gapX={2}
+                gapY={1}
+                mt={3}
                 wrap="wrap"
               >
-                <Icon as={visual.icon} boxSize={5} />
-                <Text>{visual.label}</Text>
-                {overview.twoHour?.validPeriod ? (
-                  <>
+                <HStack as="span" gap={1.5} whiteSpace="nowrap">
+                  <Icon as={visual.icon} boxSize={5} />
+                  <Text>{visual.label}</Text>
+                </HStack>
+                {metaSegments.map((segment) => (
+                  <HStack as="span" gap={1.5} key={segment} whiteSpace="nowrap">
                     <Text opacity={0.5}>•</Text>
-                    <Text>Forecast {overview.twoHour.validPeriod}</Text>
-                  </>
-                ) : null}
+                    <Text>{segment}</Text>
+                  </HStack>
+                ))}
               </HStack>
             </Box>
 
             <HStack
-              alignSelf={{ base: "flex-start", md: "center" }}
+              alignSelf={{ base: "flex-start", lg: "center" }}
               gap={2}
               wrap="wrap"
             >
@@ -179,9 +206,6 @@ export function WeatherHero({
                   All feeds live
                 </Badge>
               )}
-              <Badge bg="whiteAlpha.300" color="white" borderRadius="full">
-                Updated {formatRelativeTime(overview.twoHour?.updatedAt)}
-              </Badge>
               <IconButton
                 aria-label="Refresh weather data"
                 bg="whiteAlpha.300"
@@ -207,7 +231,7 @@ export function WeatherHero({
             direction={{ base: "column", lg: "row" }}
             gap={{ base: 6, lg: 10 }}
             justify="space-between"
-            mt={{ base: 6, md: 8 }}
+            mt={6}
           >
             <Box>
               <HStack gap={2}>
@@ -362,9 +386,8 @@ export function WeatherHero({
           </Flex>
 
           {overview.twoHour?.updatedAt ? (
-            <Text color="whiteAlpha.700" fontSize="xs" mt={5}>
-              NEA observation at {formatTime(overview.twoHour.updatedAt)} SGT ·
-              refreshed every 5 minutes
+            <Text color="whiteAlpha.600" fontSize="xs" mt={5}>
+              NEA observation at {formatTime(overview.twoHour.updatedAt)} SGT
             </Text>
           ) : null}
         </Box>

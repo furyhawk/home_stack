@@ -34,7 +34,7 @@ const AREA_STORAGE_KEY = "weather-dashboard-area"
 
 function DashboardSkeleton() {
   return (
-    <Container maxW="full" py={6}>
+    <Container maxW="full" py={{ base: 14, md: 6 }}>
       <VStack align="stretch" gap={5}>
         <Skeleton borderRadius="3xl" height={{ base: "360px", md: "320px" }} />
         <SimpleGrid columns={{ base: 1, sm: 2, xl: 4 }} gap={4}>
@@ -88,7 +88,7 @@ function WeatherDashboard() {
 
   if (error && !data) {
     return (
-      <Container maxW="full" py={8}>
+      <Container maxW="full" py={{ base: 14, md: 8 }}>
         <Card.Root borderRadius="2xl">
           <Card.Body gap={4}>
             <Heading size="lg">Weather dashboard</Heading>
@@ -115,7 +115,7 @@ function WeatherDashboard() {
   )
 
   return (
-    <Container maxW="full" py={6}>
+    <Container maxW="full" py={{ base: 14, md: 6 }}>
       <VStack align="stretch" gap={5}>
         {hasWeather ? (
           <WeatherHero
