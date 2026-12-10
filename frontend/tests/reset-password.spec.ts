@@ -67,7 +67,7 @@ test("User can reset password successfully using the link", async ({
   await page.getByPlaceholder("New Password").fill(newPassword)
   await page.getByPlaceholder("Confirm Password").fill(newPassword)
   await page.getByRole("button", { name: "Reset Password" }).click()
-  await expect(page.getByText("Password updated successfully")).toBeVisible()
+  await page.waitForURL("/login")
 
   // Check if the user is able to login with the new password
   await logInUser(page, email, newPassword)
