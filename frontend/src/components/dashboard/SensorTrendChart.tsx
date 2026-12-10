@@ -23,10 +23,11 @@ const formatAxisValue = (value: number, unit: string) => {
 }
 
 const formatTimeLabel = (isoDate: string, showDate = false) => {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-SG", {
     month: showDate ? "short" : undefined,
-    day: showDate ? "2-digit" : undefined,
+    day: showDate ? "numeric" : undefined,
     hour: "2-digit",
+    hourCycle: "h23",
     minute: "2-digit",
   }).format(new Date(isoDate))
 }
@@ -61,15 +62,15 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
   if (recentReadings.length < 2) {
     return (
       <Box
-        bg="gray.50"
+        bg="bg.subtle"
         borderRadius="lg"
         minH="220px"
         p={4}
         borderWidth="1px"
-        borderColor="gray.100"
+        borderColor="border.subtle"
       >
         <Text fontWeight="medium">{title}</Text>
-        <Text color="gray.500" fontSize="sm" mt={2}>
+        <Text color="fg.muted" fontSize="sm" mt={2}>
           Not enough samples yet to draw a chart for the selected range.
         </Text>
       </Box>
@@ -105,6 +106,7 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
     "Z",
   ].join(" ")
   const midIndex = Math.floor(points.length / 2)
+  const gradientId = `trend-fill-${title.replace(/[^a-zA-Z0-9_-]/g, "-")}`
   const axisLevels = [maxValue, (maxValue + minValue) / 2, minValue]
 
   return (
@@ -112,12 +114,12 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
       <Flex justify="space-between" align="flex-start" gap={3} mb={3}>
         <Box>
           <Text fontWeight="medium">{title}</Text>
-          <Text color="gray.500" fontSize="sm">
+          <Text color="fg.muted" fontSize="sm">
             Last {Math.round(durationMs / (24 * 60 * 60 * 1000))} day(s), sampled
           </Text>
         </Box>
         <Box textAlign="right">
-          <Text fontSize="xs" color="gray.500" textTransform="uppercase">
+          <Text fontSize="xs" color="fg.muted" textTransform="uppercase">
             Range
           </Text>
           <Text fontSize="sm" fontWeight="medium">
@@ -127,10 +129,10 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
       </Flex>
 
       <Box
-        bg="gray.50"
+        bg="bg.subtle"
         borderRadius="lg"
         borderWidth="1px"
-        borderColor="gray.100"
+        borderColor="border.subtle"
         overflow="hidden"
         p={3}
       >
@@ -143,7 +145,7 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
           preserveAspectRatio="none"
         >
           <defs>
-            <linearGradient id={`trend-fill-${title}`} x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity="0.28" />
               <stop offset="100%" stopColor={color} stopOpacity="0.03" />
             </linearGradient>
@@ -176,7 +178,7 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
             )
           })}
 
-          <path d={areaPath} fill={`url(#trend-fill-${title})`} />
+          <path d={areaPath} fill={`url(#${gradientId})`} />
           <polyline
             fill="none"
             points={linePoints}
@@ -202,7 +204,7 @@ function SensorTrendChart({ color, readings, title, unit, durationMs = 24 * 60 *
           })}
         </svg>
 
-        <Flex justify="space-between" mt={2} color="gray.500" fontSize="xs">
+        <Flex justify="space-between" mt={2} color="fg.muted" fontSize="xs">
           <Text>{formatTimeLabel(recentReadings[0].updateTime, true)}</Text>
           <Text>{formatTimeLabel(recentReadings[midIndex].updateTime)}</Text>
           <Text>{formatTimeLabel(recentReadings[recentReadings.length - 1].updateTime, true)}</Text>

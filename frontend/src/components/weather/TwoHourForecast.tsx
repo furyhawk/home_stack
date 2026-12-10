@@ -1,16 +1,23 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Flex, Text, HStack, Badge, SimpleGrid, Spinner } from '@chakra-ui/react';
+import { Box, Flex, Text, HStack, Button, SimpleGrid, Spinner } from '@chakra-ui/react';
 import { WeatherService } from '@/client/sdk.gen';
 import { getWeatherIcon } from './weatherUtils';
 import WeatherMap from './WeatherMap';
 
 // Types
 interface Forecast { area: string; forecast: string; }
-interface ValidPeriod { start: string; end: string; }
+interface ValidPeriod { start: string; end: string; text?: string; }
 interface TwoHourForecastItem { forecasts?: Forecast[]; valid_period: ValidPeriod; }
 interface TwoHourForecastPayload { items?: TwoHourForecastItem[]; area_metadata?: any[]; }
 type ApiNestedResponse<P> = { data?: P };
+
+const formatTime = (value: string) =>
+  new Intl.DateTimeFormat('en-SG', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Singapore',
+  }).format(new Date(value));
 
 const TwoHourForecast: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('map');
@@ -42,18 +49,25 @@ const TwoHourForecast: React.FC = () => {
       {validPeriod && (
         <Flex justifyContent="space-between" alignItems="center" mb={4}>
           <Text fontWeight="medium">
-            Valid: {new Date(validPeriod.start).toLocaleTimeString()} -{' '}
-            {new Date(validPeriod.end).toLocaleTimeString()}
+            Valid:{' '}
+            {validPeriod.text ??
+              `${formatTime(validPeriod.start)} – ${formatTime(validPeriod.end)}`}
           </Text>
-          <HStack gap={4}>
-            <HStack gap={2}>
-              <Badge variant={viewMode === 'grid' ? 'solid' : 'outline'} colorScheme="blue" cursor="pointer" onClick={() => setViewMode('grid')}>
-                Grid
-              </Badge>
-              <Badge variant={viewMode === 'map' ? 'solid' : 'outline'} colorScheme="blue" cursor="pointer" onClick={() => setViewMode('map')}>
-                Map
-              </Badge>
-            </HStack>
+          <HStack gap={2}>
+            <Button
+              size="xs"
+              variant={viewMode === 'grid' ? 'solid' : 'outline'}
+              onClick={() => setViewMode('grid')}
+            >
+              Grid
+            </Button>
+            <Button
+              size="xs"
+              variant={viewMode === 'map' ? 'solid' : 'outline'}
+              onClick={() => setViewMode('map')}
+            >
+              Map
+            </Button>
           </HStack>
         </Flex>
       )}

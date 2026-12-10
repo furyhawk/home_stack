@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import FuryDashboard from "@/components/dashboard/FuryDashboard"
+import WeatherDashboard from "@/components/dashboard/WeatherDashboard"
 
 export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
 })
 
 function Dashboard() {
-  return <FuryDashboard />
+  return <WeatherDashboard />
 }

@@ -111,7 +111,7 @@ VITE_API_URL=https://api.my-domain.example.com
 
 Then, when you run the frontend, it will use that URL as the base URL for the API.
 
-The home dashboard also reads public sensor data from `https://api.furyhawk.lol`. Those requests are routed through the frontend at `/fury-api` in both Vite dev mode and nginx so the browser does not hit the remote origin directly.
+The home page is a live weather dashboard built from NEA data through the backend weather endpoints: current 2-hour area forecasts, station temperatures, wind direction, WBGT heat stress, the 24-hour regional outlook, the 4-day outlook, and a Leaflet island map. Indoor environment telemetry (temperature, humidity, pressure) from `https://api.furyhawk.lol` is shown at the bottom of the same dashboard. Those sensor requests are routed through the frontend at `/fury-api` in both Vite dev mode and nginx so the browser does not hit the remote origin directly.
 
 Example proxied route:
 

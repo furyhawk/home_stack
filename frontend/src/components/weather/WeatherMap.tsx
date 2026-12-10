@@ -36,14 +36,6 @@ interface ForecastWithLocation {
 
 const center: [number, number] = [1.3521, 103.8198];
 
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
 const formatTime = (timestamp?: string) => {
   if (!timestamp) {
     return 'N/A';
@@ -78,18 +70,26 @@ const makeTemperatureMarkerHtml = ({
   </div>
 `;
 
-const makeForecastMarkerHtml = ({
-  area,
-  forecastIcon,
-}: {
-  area: string;
-  forecastIcon: string;
-}) => `
-  <div class="weather-marker weather-marker--forecast">
-    <div class="weather-marker__icon">${forecastIcon}</div>
-    <div class="weather-marker__area">${escapeHtml(area)}</div>
-  </div>
-`;
+const nearestForecast = (
+  forecasts: ForecastWithLocation[],
+  position: [number, number],
+) => {
+  let nearest: ForecastWithLocation | null = null;
+  let shortest = Number.POSITIVE_INFINITY;
+
+  for (const forecast of forecasts) {
+    const deltaLat = forecast.location.latitude - position[0];
+    const deltaLon = forecast.location.longitude - position[1];
+    const distance = deltaLat * deltaLat + deltaLon * deltaLon;
+
+    if (distance < shortest) {
+      shortest = distance;
+      nearest = forecast;
+    }
+  }
+
+  return nearest;
+};
 
 const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPayload>; tempData?: ApiNestedResponse<AirTemperaturePayload>; windData?: ApiNestedResponse<WindDirectionPayload>; }> = ({ forecastData, tempData, windData }) => {
   const { data: fetchedTempData, isLoading: tempLoading, error: tempError } = useQuery<ApiNestedResponse<AirTemperaturePayload>>({
@@ -117,24 +117,17 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
   const actualWindData = windData || fetchedWindData;
   const actualForecastData = forecastData || fetchedForecastData;
 
-  const isLoading = (!tempData && tempLoading) || (!windData && windLoading) || (!forecastData && forecastLoading);
-
-  if (isLoading) return <Spinner />;
-
-  const hasError = (!tempData && tempError) || (!windData && windError) || (!forecastData && forecastError) ||
-    !actualTempData?.data || !actualWindData?.data || !actualForecastData?.data;
-  if (hasError) {
-    return <Text color="red.500">Error loading map data</Text>;
-  }
-
-  // Memoize the data processing to avoid recomputing on every render
+  // Memoize the data processing to avoid recomputing on every render.
+  // Keep this hook above the early returns so hook order stays stable while
+  // the underlying queries transition from loading to ready.
   const processedData = useMemo(() => {
-    const tempStations = actualTempData.data?.stations || [];
-    const tempReadings = actualTempData.data?.readings || [];
-    const windReadings = actualWindData.data?.readings || [];
-    const items = actualForecastData.data?.items || [];
+    const tempStations = actualTempData?.data?.stations || [];
+    const tempReadings = actualTempData?.data?.readings || [];
+    const windReadings = actualWindData?.data?.readings || [];
+    const windStations = actualWindData?.data?.stations || [];
+    const items = actualForecastData?.data?.items || [];
     const forecasts = items[0]?.forecasts || [];
-    const areaMetadata = actualForecastData.data?.area_metadata || [];
+    const areaMetadata = actualForecastData?.data?.area_metadata || [];
 
     if (tempStations.length === 0 || tempReadings.length === 0) {
       return null;
@@ -170,6 +163,7 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
       tempStations,
       tempReadings,
       windReadings,
+      windStations,
       items,
       forecasts,
       areaMetadata,
@@ -182,6 +176,16 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
     };
   }, [actualTempData, actualWindData, actualForecastData]);
 
+  const isLoading = (!tempData && tempLoading) || (!windData && windLoading) || (!forecastData && forecastLoading);
+
+  if (isLoading) return <Spinner />;
+
+  const hasError = (!tempData && tempError) || (!windData && windError) || (!forecastData && forecastError) ||
+    !actualTempData?.data || !actualWindData?.data || !actualForecastData?.data;
+  if (hasError) {
+    return <Text color="red.500">Error loading map data</Text>;
+  }
+
   if (!processedData) {
     return <Text>No map data available</Text>;
   }
@@ -192,9 +196,29 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
     latestReadingTime,
     tempStationMap,
     windDataMap,
+    windStations,
     getCardinalDirection,
     forecastsWithLocation
   } = processedData;
+
+  const nearestWindValue = (position: [number, number]) => {
+    let nearest: AirTempStation | null = null;
+    let shortest = Number.POSITIVE_INFINITY;
+
+    for (const candidate of windStations as AirTempStation[]) {
+      const location = candidate?.location;
+      if (!location) continue;
+      const deltaLat = location.latitude - position[0];
+      const deltaLon = location.longitude - position[1];
+      const distance = deltaLat * deltaLat + deltaLon * deltaLon;
+      if (distance < shortest) {
+        shortest = distance;
+        nearest = candidate;
+      }
+    }
+
+    return nearest ? windDataMap.get(nearest.id) : null;
+  };
 
   return (
     <Box className="weather-map-shell">
@@ -207,8 +231,8 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
 
       <MapContainer center={center} zoom={11} className="weather-map-container" zoomControl={false}>
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution="&copy; OpenStreetMap contributors &copy; CARTO"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap contributors"
         />
         <MapInvalidator />
         <ZoomControl position="bottomright" />
@@ -217,8 +241,17 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
         {latestTempReading.data.map((reading: AirTempDataPoint) => {
           const station = tempStationMap.get(reading.stationId);
           if (!station || reading.value === null) return null;
-          const windDeg = windDataMap.get(reading.stationId) as number | null | undefined;
+          const windDeg =
+            (windDataMap.get(reading.stationId) as number | null | undefined) ??
+            (nearestWindValue([station.location.latitude, station.location.longitude]) as
+              | number
+              | null
+              | undefined);
           const cardinal = getCardinalDirection(windDeg);
+          const forecast = nearestForecast(forecastsWithLocation, [
+            station.location.latitude,
+            station.location.longitude,
+          ]);
 
           return (
             <Marker
@@ -226,7 +259,7 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
               position={[station.location.latitude, station.location.longitude]}
               icon={L.divIcon({
                 html: makeTemperatureMarkerHtml({
-                  forecastIcon: getWeatherIcon(forecastsWithLocation.find(f => f.area === station.name)?.forecast || 'Fair'),
+                  forecastIcon: getWeatherIcon(forecast?.forecast || 'Fair'),
                   temperature: `${reading.value.toFixed(1)}°C`,
                   cardinal,
                 }),
@@ -239,37 +272,16 @@ const WeatherMap: React.FC<{ forecastData?: ApiNestedResponse<TwoHourForecastPay
                 <Box p={1}>
                   <Box fontWeight="bold">{station.name}</Box>
                   <Box fontSize="sm">Temperature: {reading.value.toFixed(1)}°C</Box>
-                  <Box fontSize="sm">Wind Direction: {cardinal}</Box>
+                  <Box fontSize="sm">Wind direction: {cardinal}</Box>
+                  <Box fontSize="sm">
+                    Forecast: {forecast?.forecast ?? 'N/A'}
+                    {forecast ? ` (${forecast.area})` : ''}
+                  </Box>
                 </Box>
               </Popup>
             </Marker>
           );
         })}
-
-        {forecastsWithLocation
-          .filter(f => !tempStations.some((s: AirTempStation) => s.name === f.area))
-          .map(f => (
-            <Marker
-              key={f.area}
-              position={[f.location.latitude, f.location.longitude]}
-              icon={L.divIcon({
-                html: makeForecastMarkerHtml({
-                  area: f.area,
-                  forecastIcon: getWeatherIcon(f.forecast),
-                }),
-                className: 'custom-weather-marker',
-                iconSize: [92, 62],
-                iconAnchor: [46, 62],
-              })}
-            >
-              <Popup>
-                <Box p={1}>
-                  <Box fontWeight="bold">{f.area}</Box>
-                  <Box fontSize="sm">Forecast: {f.forecast}</Box>
-                </Box>
-              </Popup>
-            </Marker>
-          ))}
       </MapContainer>
     </Box>
   );
