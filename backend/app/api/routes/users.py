@@ -40,11 +40,12 @@ def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
     """
     statement = select(User).offset(skip).limit(limit)
     users = session.exec(statement).all()
+    users_public = [UserPublic.model_validate(user) for user in users]
 
     count_statement = select(func.count()).select_from(User)
     count = session.exec(count_statement).one()
 
-    return UsersPublic(data=users, count=count)
+    return UsersPublic(data=users_public, count=count)
 
 
 @router.post(
