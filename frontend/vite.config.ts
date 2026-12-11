@@ -43,14 +43,19 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Split vendor code into separate chunks for better caching
-        manualChunks: {
-          vendor: [
-            "react",
-            "react-dom",
-            "@tanstack/react-query",
-            "@chakra-ui/react",
-          ],
-          leaflet: ["leaflet", "react-leaflet"],
+        manualChunks(id) {
+          if (id.includes("node_modules/leaflet") || id.includes("node_modules/react-leaflet")) {
+            return "leaflet"
+          }
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/@tanstack/react-query/") ||
+            id.includes("node_modules/@chakra-ui/react/")
+          ) {
+            return "vendor"
+          }
+          return undefined
         },
       },
     },
