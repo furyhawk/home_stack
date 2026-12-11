@@ -1,5 +1,5 @@
 # Use Ubuntu as base image for better compatibility with Ollama
-FROM ubuntu:25.10
+FROM ubuntu:26.04
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
