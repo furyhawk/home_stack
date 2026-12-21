@@ -13,7 +13,7 @@
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
     "@emotion/react": "^11.14.0",
-    "@tanstack/react-query": "^5.76.1",
+    "@tanstack/react-query": "^5.108.8",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@tanstack/react-router": "1.171.0",
     "@types/leaflet": "^1.9.23",
