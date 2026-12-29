@@ -33,7 +33,7 @@
     "@hey-api/openapi-ts": "^0.99.0",
     "@playwright/test": "^1.66.1",
     "@tanstack/react-router-devtools": "1.167.5",
-    "@tanstack/router-vite-plugin": "1.167.51",
+    "@tanstack/router-vite-plugin": "1.167.53",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
